@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://brabcraft.github.io/TEDxYouth-OceanLakesHS/sitemap.xml

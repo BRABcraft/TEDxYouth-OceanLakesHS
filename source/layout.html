@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<link rel="canonical" href="{{siteUrl}}{{path}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{eventName}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<meta property="og:url" content="{{siteUrl}}{{path}}">
+<meta property="og:image" content="{{siteUrl}}assets/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Show Your Work, drawn half as construction lines and half as finished letters">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="assets/js/site.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+{{eventData}}
+</head>
+<body class="p-{{page}}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="logo" href="index.html"><img src="assets/img/logo-on-white.svg" width="217" height="40" alt="{{eventName}}, home"></a>
+<button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Main">{{nav}}<a class="btn red" href="attend.html#rsvp">RSVP</a></nav>
+</header>
+<main id="main">
+{{content}}
+</main>
+<footer class="foot">
+<div class="foot-in">
+<img src="assets/img/logo-on-black.svg" width="271" height="50" alt="{{eventName}}">
+<nav aria-label="Footer">{{nav}}</nav>
+<p>{{when}}<br>{{city}}{{#if instagramUrl}}<br><a href="{{instagramUrl}}">Instagram</a>{{/if}}</p>
+</div>
+<p class="license">This independent TEDx event is operated under license from TED.</p>
+</footer>
+</body>
+</html>
