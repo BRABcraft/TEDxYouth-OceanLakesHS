@@ -34,11 +34,12 @@ Flat colour only: no gradients, no shadows, no rounded corners.
 
 ## Type
 
-- **Archivo**, weight 750 to 800, tight spacing: headlines, labels, buttons.
-- **Newsreader**, regular: everything people read. Italic marks something still to be announced.
-- **Inter** appears only inside the logo, as TED requires.
+**Inter** is the only typeface, in the logo and everywhere else. It is free under the SIL Open Font License.
 
-All three are free under the SIL Open Font License.
+- Headlines: weight 700 to 750, tight spacing.
+- Reading text: weight 400.
+- Labels and buttons: weight 600 to 650.
+- Anything still to be announced: light blue, regular weight, on a blue line.
 
 ## Artwork
 
@@ -46,7 +47,7 @@ All three are free under the SIL Open Font License.
 
 - The red line is the cut between draft and final. One per drawing.
 - Draft is on the left, final on the right.
-- Each page gets one character: `?` About, `100` Attend, `“` Speak, `+` Sponsors, `@` Contact. Make new ones with `source/artwork.py`.
+- Each page gets one character: `?` About, `100` Attend, `…` Speak (the part people leave out), `+` Sponsors, `@` Contact. Make new ones with `source/artwork.py`.
 - Until real event photographs exist, use the artwork. Never use stock or generated pictures as if they were the event.
 
 ## Voice

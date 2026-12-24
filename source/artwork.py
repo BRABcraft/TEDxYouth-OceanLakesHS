@@ -4,7 +4,7 @@ Only needed if you change the artwork or the licensed event name:
     py -m pip install fonttools brotli
     py source/artwork.py
 
-Every blue line is measured from the real outlines of the typeface (Archivo),
+Every blue line is measured from the real outlines of the typeface (Inter),
 so nothing here is decoration laid on top: it is how the letters are built.
 """
 import json
@@ -17,14 +17,14 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 
 ROOT = Path(__file__).resolve().parent.parent
-ARCHIVO = ROOT / "assets/fonts/archivo.woff2"
-INTER = ROOT / "source/fonts/inter.woff2"
+INTER = ROOT / "assets/fonts/inter.woff2"
 OUT = ROOT / "source/art"
-CAP = 686
+CAP = 1490       # Inter's cap height, out of 2048 units to the em
+UNIT = 700 / CAP  # drawings are made with capitals about 700 high
 _cache = {}
 
 
-def font(path=ARCHIVO, **axes):
+def font(path=INTER, **axes):
     key = (str(path), tuple(sorted(axes.items())))
     if key not in _cache:
         f = TTFont(path)
@@ -69,64 +69,50 @@ def contours(f, name):
     return out
 
 
-def row_width(text, wght, wdth, track):
-    f = font(wght=wght, wdth=wdth)
-    w, gs = 0, f.getGlyphSet()
-    first, last = glyph(f, text[0]), glyph(f, text[-1])
-    for ch in text:
-        w += gs[glyph(f, ch)].width + track
+def row_width(text, wght, track):
+    """Ink width of a row and its first side bearing, in font units."""
+    f = font(wght=wght, opsz=32)
+    gs = f.getGlyphSet()
+    w = sum(gs[glyph(f, ch)].width + track for ch in text) - track
     b0, b1 = BoundsPen(gs), BoundsPen(gs)
-    gs[first].draw(b0); gs[last].draw(b1)
-    lsb = b0.bounds[0]
-    return w - track - lsb - (gs[last].width - b1.bounds[2]), lsb
+    gs[glyph(f, text[0])].draw(b0); gs[glyph(f, text[-1])].draw(b1)
+    return w - b0.bounds[0] - (gs[glyph(f, text[-1])].width - b1.bounds[2]), b0.bounds[0]
 
 
-def fit(text, wght, target, track):
-    """Set the row by the font's own width axis, never by stretching it."""
-    lo, hi = 62.0, 125.0
-    for _ in range(12):
-        mid = (lo + hi) / 2
-        if row_width(text, wght, mid, track)[0] < target:
-            lo = mid
-        else:
-            hi = mid
-    return round((lo + hi) / 2, 1)
-
-
-def construct(rows, wght=800, target=None, track=-6, gap=96, wdth=112, bleed=900, drafts=(100, 300, 500, 650), crop=False):
+def construct(rows, wght=800, target=None, track=-40, gap=96, bleed=900, drafts=(100, 300, 500, 650), crop=False):
     """Returns (drawing, solid, width, height). Drawing = construction lines."""
     guide, draft, handle, node, outline, solid = [], [], [], [], [], []
     y, W = 0, 0
-    pitch = CAP + gap
     for r, word in enumerate(rows):
-        wd = fit(word, wght, target, track) if target else wdth
-        f = font(wght=wght, wdth=wd)
+        f = font(wght=wght, opsz=32)
         gs = f.getGlyphSet()
-        total, lsb = row_width(word, wght, wd, track)
+        total, lsb = row_width(word, wght, track)
+        k = target / total if target else UNIT      # rows are scaled evenly, never stretched
+        cap, total = CAP * k, total * k
         W = max(W, total)
-        base = y + CAP
-        x = -lsb
+        base = y + cap
+        x = -lsb * k
         guide += [f"M{-bleed} {n(y)}H{n(total + 150)}", f"M{-bleed} {n(base)}H{n(total + 150)}"]
         for i, ch in enumerate(word):
             g = glyph(f, ch)
-            m = (1, 0, 0, -1, x, base)
-            T = lambda p: (p[0] + x, base - p[1])
+            m = (k, 0, 0, -k, x, base)
+            T = lambda p: (p[0] * k + x, base - p[1] * k)
             solid.append(path(f, g, m)); outline.append(solid[-1])
             bp = BoundsPen(gs); gs[g].draw(bp)
             x0, y0, x1, y1 = bp.bounds
-            cx = x + (x0 + x1) / 2
+            cx = x + (x0 + x1) / 2 * k
             # Earlier drafts: the same letter at lighter weights, sharing a centre.
             for w in drafts:
-                fd = font(wght=w, wdth=wd)
+                fd = font(wght=w, opsz=32)
                 bd = BoundsPen(fd.getGlyphSet()); fd.getGlyphSet()[g].draw(bd)
-                dx = cx - (bd.bounds[0] + bd.bounds[2]) / 2
-                draft.append(path(fd, g, (1, 0, 0, -1, dx, base)))
+                dx = cx - (bd.bounds[0] + bd.bounds[2]) / 2 * k
+                draft.append(path(fd, g, (k, 0, 0, -k, dx, base)))
             for c in contours(f, g):
                 on = [T(s[1][0]) for s in c]
                 xs = [p[0] for s in c for p in map(T, s[1])]
                 ys = [p[1] for s in c for p in map(T, s[1])]
                 curves = [s for s in c if s[0] == "q"]
-                if len(curves) >= 4 and ch in "SOU0?@“R":
+                if len(curves) >= 4 and ch in "SOU0?@…R":
                     ex, ey = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
                     rx, ry = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
                     if rx > 40 and ry > 40:
@@ -139,19 +125,20 @@ def construct(rows, wght=800, target=None, track=-6, gap=96, wdth=112, bleed=900
                         dx, dy = bx - ax, by - ay
                         L = (dx * dx + dy * dy) ** .5
                         if L > 150 and abs(dx) > 8 and abs(dy) > 8:      # diagonals run on
-                            k = 260 / L
-                            guide.append(f"M{n(ax-dx*k)} {n(ay-dy*k)}L{n(bx+dx*k)} {n(by+dy*k)}")
+                            e = 260 / L
+                            guide.append(f"M{n(ax-dx*e)} {n(ay-dy*e)}L{n(bx+dx*e)} {n(by+dy*e)}")
                         elif L > 300 and abs(dx) <= 8:                   # stems
-                            guide.append(f"M{n(ax)} {n(y-70)}V{n(base+70)}")
+                            t0, t1 = (min(ay, by), max(ay, by)) if crop else (y, base)
+                            guide.append(f"M{n(ax)} {n(t0-70)}V{n(t1+70)}")
                     else:
                         handle.append("M" + "L".join(f"{n(a)} {n(b)}" for a, b in p))
                         node += [f"M{n(a-5)} {n(b)}a5 5 0 1 0 10 0a5 5 0 1 0 -10 0" for a, b in p[1:-1]]
                 node += [f"M{n(a-7)} {n(b-7)}h14v14h-14z" for a, b in on]
-            x += gs[g].width + track
-        y += pitch
+            x += (gs[g].width + track) * k
+        y += cap + gap
     H = y - gap
     if crop:                      # frame a lone mark by its own top and bottom
-        lo, hi = CAP - y1, CAP - y0
+        lo, hi = cap - y1 * k, cap - y0 * k
         guide[:2] = [f"M{-bleed} {n(v)}H{n(W + 150)}" for v in (lo, hi)]
         H = (lo, hi - lo)
     seen = lambda a: "".join(dict.fromkeys(a))
@@ -184,7 +171,7 @@ def logo(place="Ocean Lakes HS ", modifier="Youth"):
     size, pitch, track = 66.5, 65.33, -2
     x, parts = 0, []
     for txt, wght in ((place, 200), (modifier, 700)):
-        f = font(INTER, wght=wght, opsz=32)
+        f = font(wght=wght, opsz=32)
         k = size / f["head"].unitsPerEm
         for ch in txt:
             g = glyph(f, ch)
@@ -205,13 +192,29 @@ def logo(place="Ocean Lakes HS ", modifier="Youth"):
     print(f"logo     {n(w)} x {n(h)}")
 
 
+def export():
+    """Standalone headline files for flyers and slides, on white and on black."""
+    a = json.loads((OUT / "hero.json").read_text("utf8"))
+    x, y, w, h = map(float, a["box"].split())
+    for tone, bg, fg, faint in (("", "#fff", "#0a0a0a", "#a4dded"), ("-dark", "#000", "#fff", "#34748a")):
+        css = (f".g,.d,.h,.o{{fill:none}}.g{{stroke:#6fc3de;stroke-width:3}}.d{{stroke:{faint};stroke-width:2.5}}.h{{stroke:#6fc3de;stroke-width:2}}"
+               f".o{{stroke:{fg};stroke-width:4}}.n{{fill:{bg};stroke:{fg};stroke-width:2.5}}.s{{fill:{fg}}}")
+        for name, split in (("draft", 1), ("split", .42), ("final", 0)):
+            c = x + w * split
+            cut = f'<path d="M{n(c)} {n(y)}v{n(h)}" stroke="#eb0028" stroke-width="8"/>' if name == "split" else ""
+            (ROOT / f"brand/artwork/show-your-work-{name}{tone}.svg").write_text(
+                f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{a["box"]}"><style>{css}</style><path fill="{bg}" d="M{n(x)} {n(y)}h{n(w)}v{n(h)}h{n(-w)}z"/>'
+                f'<clipPath id="c"><path d="M{n(c)} {n(y)}H{n(x+w)}v{n(h)}H{n(c)}z"/></clipPath>{a["draw"]}<g clip-path="url(#c)">{a["solid"]}</g>{cut}</svg>', "utf8")
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     save("hero", ["SHOW", "YOUR", "WORK"], target=2900)
-    save("about", ["?"], wdth=125, gap=0, bleed=150)
-    save("speak", ["“"], wdth=125, gap=0, bleed=150, crop=True)
-    save("attend", ["100"], wdth=112, gap=0, bleed=150)
-    save("sponsors", ["+"], wdth=125, gap=0, bleed=150, crop=True)
-    save("contact", ["@"], wdth=110, gap=0, bleed=150, crop=True)
-    save("missing", ["404"], wdth=112, gap=0, bleed=150)
+    save("about", ["?"], gap=0, bleed=150)
+    save("speak", ["…"], gap=0, bleed=150, crop=True)
+    save("attend", ["100"], gap=0, bleed=150)
+    save("sponsors", ["+"], gap=0, bleed=150, crop=True)
+    save("contact", ["@"], gap=0, bleed=150, crop=True)
+    save("missing", ["404"], gap=0, bleed=150)
     logo()
+    export()
