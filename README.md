@@ -42,7 +42,7 @@ GitHub Pages: push to `main`, then Settings > Pages > Deploy from a branch > `ma
 ## Before publishing
 
 1. **Event name.** The text says TEDxYouth@Ocean Lakes HS. The logo reads "TEDx Ocean Lakes HS **Youth**", which is what TED's generator produces. TED requires the exact licensed name, so check the approval email and change `eventName` if it differs.
-2. **Contact email.** `contactEmail` will be public.
+2. **Contact email.** `contactEmail` is public on the site and in this repository.
 3. **Promises on the site.** Every application is read and answered, anyone in the community may register, and access requests are planned for. Change the wording if any of these is not true.
 4. **Link preview image.** `assets/img/share.png` says March 2027. Replace it when the date is set.
 

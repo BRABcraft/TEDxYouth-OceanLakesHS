@@ -4,7 +4,7 @@
 
 **Show Your Work.** For decades, designers and draftsmen sketched in *non-photo blue*, a pencil colour chosen because print cameras could not see it. The construction lines vanished and only the finished drawing was left.
 
-We leave the blue in. Our artwork shows finished black letters next to the lines that built them. The blue rings are earlier, lighter versions of the same letter. The small squares and circles are the real points that shape it. None of it is decoration.
+We leave the blue in. Our artwork shows finished letters next to the lines that built them. The blue rings are earlier, lighter versions of the same letter. The small squares and circles are the real points that shape it. None of it is decoration.
 
 ## Logo
 
@@ -19,12 +19,16 @@ Use the files in `brand/logo/`. The TEDx mark is TED's own outline, laid out to 
 
 | Name | Hex | Use |
 |---|---|---|
-| Ink | `#0A0A0A` | Text, finished letters, full black sections |
-| Paper | `#FFFFFF` | Most backgrounds |
-| Non-photo blue | `#A4DDED` | Full sections, earlier drafts of letters |
-| Pressed blue | `#6FC3DE` | Construction lines on white. Never for text |
-| Deep blue | `#17566E` | Small blue text on white |
+| Black | `#000000` | The main background, header and footer |
+| White | `#FFFFFF` | Text, finished letters, rules |
+| Blueprint | `#0C3848` | Strong full-width sections |
+| Raised black | `#14181A` | Quiet sections, form fields |
+| Non-photo blue | `#A4DDED` | Small blue text, blanks to fill in, the closing headline |
+| Line blue | `#6FC3DE` | Construction lines |
+| Faint blue | `#34748A` | Earlier drafts of a letter. Never for text |
 | TED red | `#EB0028` | The logo, the main button, the cut line. Nothing else |
+
+The site is dark. For print on white paper, use black letters (`#0A0A0A`) with the same blues; the artwork files without `-dark` in the name are made for that.
 
 Flat colour only: no gradients, no shadows, no rounded corners.
 
@@ -38,7 +42,7 @@ All three are free under the SIL Open Font License.
 
 ## Artwork
 
-`brand/artwork/` has the headline as draft, split and final.
+`brand/artwork/` has the headline as draft, split and final, for white paper and (`-dark`) for black backgrounds.
 
 - The red line is the cut between draft and final. One per drawing.
 - Draft is on the left, final on the right.
